@@ -45,6 +45,9 @@ button{font:inherit;min-height:48px;padding:10px 18px;border-radius:8px;border:1
 .done{color:var(--ok);font-weight:700}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:16px 0 40px}
 a{color:inherit}
+details{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 16px}
+summary{min-height:48px;padding:12px 0;font-weight:700;cursor:pointer}
+ol{margin:8px 0 16px;padding-left:24px}ol li{margin-bottom:10px}
 @media print{.bar,button,fieldset{display:none}}
 </style>
 </head>
@@ -60,6 +63,19 @@ a{color:inherit}
 <main>
 <div id="out"></div>
 <button id="clear" type="button">Alle Haken entfernen</button>
+<details>
+<summary>Alte Kampagne nach dem Zurücksetzen fortsetzen</summary>
+<p>Eure alte Gruppe bleibt dafür in der App gespeichert. Ihr baut nur eure Decks wieder auf.</p>
+<ol>
+<li>App starten, eure alte Heldengruppe auswählen und die erreichte Sternstufe ablesen.</li>
+<li>Pro Person alle 10 Aktionskarten des Helden und alle 10 der Klasse nehmen: je 6 aus der Lagerbox und je 4 aus Bronze.</li>
+<li>Helden- und Klassenkarte passend zur Sternstufe nehmen. Heldenkarte: ab Stufe 3 Level 2, ab Stufe 5 Level 3. Klassenkarte: ab Stufe 6 Level 2, ab Stufe 8 Level 3. Davor gilt Level 1.</li>
+<li>Für jede erreichte Sternstufe 1 Beutekarte pro Person aussuchen und ins Deck legen. Stufe 1 liegt in Bronze, 2 bis 6 in Silber, 7 bis 10 in Gold.</li>
+<li>Nicht gewählte Beutekarten dieser Stufen in die Lagerbox legen.</li>
+<li>Bereits freigeschaltete Gegenstände, Flüche und Regelkarten bereitlegen. Karten höherer Stufen bleiben in ihrer Box.</li>
+</ol>
+<p class="mut">Mit Dschungelfieber: Alle Karten der neuen Helden und Klassen liegen in der grünen Box. Pro Sternstufe kommen 2 Beutekarten aus der goldenen Box zur Auswahl dazu.</p>
+</details>
 <footer class="mut">
 <p>Inoffizielle Fan-Checkliste, nicht von Pegasus Spiele. Grundlage ist das <a href="https://cdn.pegasus.de/public/media/de/10/9b/1780037898/boss-fighters-qr-beiblatt.pdf?ts=1780038063">Beiblatt des Verlags (3. Auflage)</a>. Achtung: Es enthält Spoiler. Weicht der Zettel in deiner Box ab, gilt der Zettel.</p>
 <p>Für Dschungelfieber gibt es kein Beiblatt zum Zurücksetzen. Grundlage sind die <a href="https://cdn.pegasus.de/public/media/8e/66/a5/1790321830/boss-fighters-qr-dschungelfieber-anleitung.pdf?ts=1790321924">Anleitung</a> (enthält Spoiler) und die Kartenzahlen des Verlags. Die Aufteilung der Nummern auf die beiden Boxen ist daraus abgeleitet.</p>
