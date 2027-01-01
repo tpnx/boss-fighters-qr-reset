@@ -12,7 +12,7 @@
 --lager:#d09a6b;--bronze:#e58a6e;--silber:#a9b3ca;--gold:#e0b84a;--jungle:#93c87c;--neutral:#c9c1b5}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 system-ui,sans-serif}
-main,.bar>div{max-width:640px;margin:auto;padding:0 16px}
+.wrap,.bar>div{max-width:640px;margin:auto;padding:0 16px}
 h1{font-size:1.75rem;line-height:1.15;margin:28px 0 8px;text-wrap:balance}
 h2{font-size:1.3rem;margin:0;color:var(--c)}
 p{margin:8px 0}.mut{color:var(--mut);font-size:.92rem}
@@ -45,26 +45,39 @@ button{font:inherit;min-height:48px;padding:10px 18px;border-radius:8px;border:1
 .done{color:var(--ok);font-weight:700}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:16px 0 40px}
 a{color:inherit}
-details{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 16px}
-summary{min-height:48px;padding:12px 0;font-weight:700;cursor:pointer}
-ol{margin:8px 0 16px;padding-left:24px}ol li{margin-bottom:10px}
+[role=tablist]{display:flex;gap:8px;margin:20px 0 4px}
+[role=tab]{flex:1;font-weight:600}
+[role=tab][aria-selected=true]{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+[hidden]{display:none!important}
+ol{margin:16px 0;padding-left:26px}ol li{margin-bottom:10px}
 @media print{.bar,button,fieldset{display:none}}
 </style>
 </head>
 <body>
 <main>
-<h1>Boss Fighters QR zurücksetzen</h1>
+<div class="wrap">
+<h1>Boss Fighters QR: Kampagne</h1>
+<div role="tablist" aria-label="Was möchtest du tun?">
+<button type="button" role="tab" id="t-reset" aria-controls="p-reset" aria-selected="true">Zurücksetzen</button>
+<button type="button" role="tab" id="t-go" aria-controls="p-go" aria-selected="false" tabindex="-1">Fortsetzen</button>
+</div>
+</div>
+<div id="p-reset" role="tabpanel" aria-labelledby="t-reset">
+<div class="wrap">
 <p>Hake ab, was erledigt ist. Dein Stand bleibt auf diesem Gerät gespeichert.</p>
 <fieldset id="pick"><legend>Grundspiel: Welche Beutebox habt ihr zuletzt geöffnet?</legend></fieldset>
 <fieldset id="ext"><legend>Erweiterung Dschungelfieber: Welche Boxen sind offen?</legend></fieldset>
 <p class="mut">Spoilerschutz: Du siehst nur die Inhalte der Boxen, die du hier auswählst.</p>
-</main>
+</div>
 <div class="bar"><div><div class="row"><span id="txt" role="status"></span><button id="wake" type="button" aria-pressed="false">Bildschirm anlassen</button></div><progress id="pro" value="0" max="1" aria-label="Fortschritt"></progress></div></div>
-<main>
+<div class="wrap">
 <div id="out"></div>
 <button id="clear" type="button">Alle Haken entfernen</button>
-<details>
-<summary>Alte Kampagne nach dem Zurücksetzen fortsetzen</summary>
+</div>
+</div>
+<div class="wrap">
+<div id="p-go" role="tabpanel" aria-labelledby="t-go" hidden>
+<h2>Alte Kampagne nach dem Zurücksetzen fortsetzen</h2>
 <p>Eure alte Gruppe bleibt dafür in der App gespeichert. Ihr baut nur eure Decks wieder auf.</p>
 <ol>
 <li>App starten, eure alte Heldengruppe auswählen und die erreichte Sternstufe ablesen.</li>
@@ -75,11 +88,12 @@ ol{margin:8px 0 16px;padding-left:24px}ol li{margin-bottom:10px}
 <li>Bereits freigeschaltete Gegenstände, Flüche und Regelkarten bereitlegen. Karten höherer Stufen bleiben in ihrer Box.</li>
 </ol>
 <p class="mut">Mit Dschungelfieber: Alle Karten der neuen Helden und Klassen liegen in der grünen Box. Pro Sternstufe kommen 2 Beutekarten aus der goldenen Box zur Auswahl dazu.</p>
-</details>
+</div>
 <footer class="mut">
 <p>Inoffizielle Fan-Checkliste, nicht von Pegasus Spiele. Grundlage ist das <a href="https://cdn.pegasus.de/public/media/de/10/9b/1780037898/boss-fighters-qr-beiblatt.pdf?ts=1780038063">Beiblatt des Verlags (3. Auflage)</a>. Achtung: Es enthält Spoiler. Weicht der Zettel in deiner Box ab, gilt der Zettel.</p>
 <p>Für Dschungelfieber gibt es kein Beiblatt zum Zurücksetzen. Grundlage sind die <a href="https://cdn.pegasus.de/public/media/8e/66/a5/1790321830/boss-fighters-qr-dschungelfieber-anleitung.pdf?ts=1790321924">Anleitung</a> (enthält Spoiler) und die Kartenzahlen des Verlags. Die Aufteilung der Nummern auf die beiden Boxen ist daraus abgeleitet.</p>
 </footer>
+</div>
 </main>
 <script>
 // Eintrag: [Titel, Anzahl Karten (0 = nicht gezählt), Hinweis, Art]
@@ -191,6 +205,12 @@ EXT.forEach(([k,t])=>{const l=el('label','pick'),c=el('input');c.type='checkbox'
  c.onchange=()=>{st.ext[k]=c.checked;save();render()};l.append(c,el('span','',t));$('ext').append(l)});
 $('clear').onclick=()=>{if(confirm('Wirklich alle Haken entfernen?')){st.done={};save();render();scrollTo(0,0)}};
 render();
+// Tabs, per #fortsetzen direkt verlinkbar
+const tabs=[['t-reset','p-reset',''],['t-go','p-go','#fortsetzen']];
+function tab(i,focus){tabs.forEach(([t,p],j)=>{const on=i===j;$(t).setAttribute('aria-selected',on);$(t).tabIndex=on?0:-1;$(p).hidden=!on});if(focus)$(tabs[i][0]).focus()}
+tabs.forEach(([t,,h],i)=>{$(t).onclick=()=>{tab(i);history.replaceState(null,'',h||location.pathname+location.search)};
+ $(t).onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){tab(1-i,true)}}});
+const fromHash=()=>tab(location.hash==='#fortsetzen'?1:0);onhashchange=fromHash;fromHash();
 // Bildschirm anlassen: Sperre endet beim Wechsel der App, daher bei Rückkehr neu anfordern
 let want=false,lock=null;
 const wb=$('wake'),showWake=t=>{wb.setAttribute('aria-pressed',!!lock);wb.textContent=t||(lock?'Bildschirm bleibt an':'Bildschirm anlassen')};
