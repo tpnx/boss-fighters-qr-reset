@@ -1,1 +1,11 @@
-# boss-fighters-qr-reset
+# Boss Fighters QR zurücksetzen
+
+Interaktive Checkliste, um das Brettspiel in den Ausgangszustand zu bringen, egal wie weit die Kampagne ist.
+
+**Website:** https://tpnx.github.io/boss-fighters-qr-reset/
+
+- Zuletzt geöffnete Beutebox wählen, nur die nötigen Schritte werden angezeigt
+- Kartenzahl pro Box wird mitgezählt
+- Haken bleiben im Browser gespeichert
+
+Inoffizielles Fan-Projekt, nicht von Pegasus Spiele. Grundlage ist das Beiblatt des Verlags (3. Auflage).

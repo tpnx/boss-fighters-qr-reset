@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boss Fighters QR zurücksetzen</title>
+<meta name="description" content="Checkliste, um Boss Fighters QR in den Ausgangszustand zurückzusetzen, egal wie weit die Kampagne ist.">
+<style>
+:root{color-scheme:light dark;--bg:#f3f1ec;--fg:#23211e;--mut:#66615a;--card:#fff;--line:#d9d4ca;--ok:#2f7350;
+--lager:#8a5a33;--bronze:#a2482f;--silber:#5d6579;--gold:#96700a;--neutral:#47413a}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1917;--fg:#eeeae3;--mut:#aca59a;--card:#25231f;--line:#3d3933;--ok:#7cc49d;
+--lager:#d09a6b;--bronze:#e58a6e;--silber:#a9b3ca;--gold:#e0b84a;--neutral:#c9c1b5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 system-ui,sans-serif}
+main,.bar div{max-width:640px;margin:auto;padding:0 16px}
+h1{font-size:1.75rem;line-height:1.15;margin:28px 0 8px;text-wrap:balance}
+h2{font-size:1.3rem;margin:0;color:var(--c)}
+p{margin:8px 0}.mut{color:var(--mut);font-size:.92rem}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.bar span{font-weight:600;font-variant-numeric:tabular-nums}
+progress{display:block;width:100%;height:8px;margin-top:6px;accent-color:var(--ok)}
+fieldset{border:0;padding:0;margin:20px 0}
+legend{font-weight:700;font-size:1.1rem;padding:0;margin-bottom:8px}
+.pick{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer}
+.pick:has(:checked){border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--ok)}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+section{margin:36px 0;--c:var(--neutral)}
+.lager{--c:var(--lager)}.bronze{--c:var(--bronze)}.silber{--c:var(--silber)}.gold{--c:var(--gold)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:3px solid var(--c);padding-bottom:6px}
+.head span{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+.edge{font-size:.88rem;color:var(--mut);margin:10px 0 4px}
+ul{list-style:none;margin:0;padding:0}
+li label{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:48px}
+li b{display:block;font-weight:600}
+li small{display:block;color:var(--mut);font-size:.9rem}
+li .n{margin-left:auto;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+li.stop b{color:var(--c)}
+li.boss{background:color-mix(in srgb,var(--c) 10%,transparent)}
+li:has(:checked) b{text-decoration:line-through;color:var(--mut)}
+button{font:inherit;min-height:48px;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.done{color:var(--ok);font-weight:700}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:16px 0 40px}
+a{color:inherit}
+@media print{.bar,button,fieldset{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Boss Fighters QR zurücksetzen</h1>
+<p>Hake ab, was erledigt ist. Dein Stand bleibt auf diesem Gerät gespeichert.</p>
+<fieldset id="pick"><legend>Welche Beutebox habt ihr zuletzt geöffnet?</legend></fieldset>
+<p class="mut">Spoilerschutz: Inhalte noch geschlossener Boxen werden nicht angezeigt.</p>
+</main>
+<div class="bar"><div><span id="txt" role="status"></span><progress id="pro" value="0" max="1" aria-label="Fortschritt"></progress></div></div>
+<main>
+<div id="out"></div>
+<button id="clear" type="button">Alle Haken entfernen</button>
+<footer class="mut">
+<p>Inoffizielle Fan-Checkliste, nicht von Pegasus Spiele. Grundlage ist das <a href="https://cdn.pegasus.de/public/media/de/10/9b/1780037898/boss-fighters-qr-beiblatt.pdf?ts=1780038063">Beiblatt des Verlags (3. Auflage)</a>. Achtung: Es enthält Spoiler. Weicht der Zettel in deiner Box ab, gilt der Zettel.</p>
+</footer>
+</main>
+<script>
+// Eintrag: [Titel, Anzahl Karten (0 = nicht gezählt), Hinweis, Art]
+const S=(t,h)=>['Stoppkarte '+t,1,h||'','stop'],B=n=>['Bosskarte '+n,1,'','boss'],R=n=>['Regelkarte '+n,1],G=n=>['Gegenstand '+n,1];
+const beute=n=>['Beutekarten Stufe '+n,5,'Goldrahmen, Sternsymbol mit der '+n];
+const LEVELS=['Keine, nur den Trainingskampf gespielt','Bronze','Silber','Gold'];
+const BOXES=[
+{id:'lager',name:'Lagerbox',total:62,min:0,items:[
+ S('„Schaut euch die folgenden Karten erst an …“'),
+ ['Dschungel-Troll',6,'Wurfbeil, Opas Gürtel, Krötensmoothie, Geisterspeer, Horn des Häuptlings, Ahnenstein'],
+ ['Hügel-Halbling',6,'Blinky, Ahnenstein, Beulenmacher, Schmuckdolch, Pssst-Mäntelchen, Kieselfreunde'],
+ ['Kupfer-Zwerg',6,'Felsspalter, Stollensprenger, Wampenschoner, Schlagring, Morgenstern, Titan-Armschienen'],
+ ['Wald-Elfe',6,'Sternenklinge, Pfeilsalve, Sonnenfeuer, Magischer Pfeilsturm, Lichtschild, Gaias Bogen'],
+ ['Krieger',6,'Amulett des Bären, Hand-Armbrust, Wurfdolche, Klingenblitz, Kettenhemd, Schwert der Rubingarde'],
+ ['Magier',6,'Feuerball, Magie-Explosion, Ritualdolch, Flammenschild, Obsidiansplitter, Energiesog'],
+ ['Schurke',6,'Schattenklinge, Dornenfalle, Hand-Armbrust, Wurfmesser, Schattenrobe, Hornissenstachel'],
+ ['Druide',6,'Blaudornstab, Magie-Explosion, Wurzelwand, Wyrmzahnklinge, Krähenschwarm, Magiewirbel'],
+ ['Helden- und Klassenkarten Level 1',8,'4 Helden und 4 Klassen mit Portrait. Das Beiblatt führt sie nicht einzeln auf, sie ergeben aber genau die 62 Karten. Leg jede zu ihrem Helden oder ihrer Klasse.'],
+ ['Rundenübersichten',4],
+ S('„Legt diese Karte in die Lagerbox …“')]},
+{id:'bronze',name:'Bronzene Beutebox',total:64,min:1,items:[
+ S('„Dies ist die Vorderseite des Beutedecks“'),
+ ['Fortgeschrittene Aktionskarten der Helden',16,'Plus-Symbol unten rechts, 4 pro Held'],
+ ['Fortgeschrittene Aktionskarten der Klassen',16,'Plus-Symbol unten rechts, 4 pro Klasse'],
+ G('Rucksack'),G('Heiltrank'),R('Gift'),B('Der Prinz'),S('„Prinz besiegt“'),
+ beute(1),['Fluchkarten',17,'Sternsymbol mit der 1'],G('Glücksbringer'),
+ R('Flüche'),B('Seelenjägerin'),S('„Öffnet die silberne Beutebox erst …“')]},
+{id:'silber',name:'Silberne Beutebox',total:64,min:2,items:[
+ S('„Seelenjägerin besiegt“'),beute(2),['Fluchkarten',5,'Sternsymbol mit der 2'],G('Medizintasche'),
+ R('Panik'),B('Ätherdrache'),S('„Ätherdrache besiegt“'),
+ ['Heldenkarten Level 2',4,'Sternsymbol mit der 3'],beute(3),['Fluchkarten',5,'Sternsymbol mit der 3'],G('Opas Glasauge'),G('Trinkschlauch'),
+ R('Lähmung'),B('Steinriese'),S('„Steinriese besiegt“'),beute(4),
+ B('Dreiköpfiger Oger'),S('„Dreiköpfiger Oger besiegt“'),['Heldenkarten Level 3',4,'Sternsymbol mit der 5'],beute(5),
+ B('Tentakoloss'),S('„Tentakoloss besiegt“'),['Klassenkarten Level 2',4,'Sternsymbol mit der 6'],beute(6),
+ R('Feuer'),B('Magmaros'),S('„Öffnet die goldene Beutebox erst …“')]},
+{id:'gold',name:'Goldene Beutebox',total:53,min:3,items:[
+ S('„Magmaros besiegt“'),beute(7),B('Bombossa'),S('„Bombossa besiegt“'),
+ ['Klassenkarten Level 3',4,'Sternsymbol mit der 8'],beute(8),['Schleimkarten',20,'Sternsymbol mit der 8'],
+ R('Schleim'),B('Jelly'),S('„Jelly besiegt“'),beute(9),
+ B('Madame Voodoo'),S('„Madame Voodoo besiegt“'),beute(10),S('„ENDE“')]}];
+const KEY='bfqr-reset-v1';
+let st={level:1,done:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.done&&LEVELS[x.level])st=x}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+function sections(){
+ const l=st.level,boxes=BOXES.filter(b=>b.min<=l);
+ const sort=[
+  ['Alle Heldenboxen leeren',0,'Die Karten aller Helden und Klassen kommen auf den Tisch.'],
+  ['Karten aus den geöffneten Boxen dazulegen',0,'Liegt in einer Beutebox noch ein unberührter Rest, lass ihn in seiner Reihenfolge. Die gezogenen Karten kommen später wieder obendrauf.'],
+  ['Aktionskarten nach Zeichen stapeln',0,'8 Stapel. Das Zeichen sitzt unten: links bei Helden, rechts bei Klassen.']];
+ if(l>0)sort.push(['Karten mit Plus-Symbol unten rechts herausnehmen',0,'Das sind die fortgeschrittenen Aktionskarten für die Bronzebox.'],
+  ['Karten mit goldenem Sternsymbol nach ihrer Zahl stapeln',0,'Die kleine Zahl im Stern ist die Sternstufe. Auch Flüche und manche Gegenstände gehören zu einer Stufe.']);
+ sort.push(['Stoppkarten, Bosskarten, Regelkarten und übrige Gegenstände getrennt bereitlegen',0]);
+ const end=[['Plättchen und Marker in ihre Box räumen',0],
+  ['App starten und auf den Namen eurer Heldengruppe tippen',0],
+  ['Neue Gruppe anlegen',0,'Mit der neuen Gruppe startet die Kampagne von vorn.']];
+ return [{id:'sort',name:'Karten sortieren',items:sort},...boxes,{id:'app',name:'Material und App',items:end}];
+}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function render(){
+ const out=$('out');out.textContent='';
+ sections().forEach((s,i)=>{
+  const sec=el('section',s.id),h=el('div','head');h.append(el('h2','',(i+1)+'. '+s.name));
+  const c=el('span');c.id='c-'+s.id;h.append(c);sec.append(h);
+  if(s.total)sec.append(el('p','edge','Oben: Diese Karte siehst du beim Öffnen zuerst'));
+  const ul=el('ul');
+  s.items.forEach(([t,n,hint,kind])=>{
+   // Schlüssel aus Text, damit Haken beim Wechsel der Auswahl stimmen
+   const k=s.id+'|'+t+'|'+(hint||''),li=el('li',kind),la=el('label'),cb=el('input');
+   cb.type='checkbox';cb.checked=!!st.done[k];
+   cb.onchange=()=>{if(cb.checked)st.done[k]=1;else delete st.done[k];save();count()};
+   const d=el('div');d.append(el('b','',t));if(hint)d.append(el('small','',hint));
+   la.append(cb,d);if(n)la.append(el('span','n',n+(n>1?' Karten':' Karte')));
+   li.append(la);ul.append(li)});
+  sec.append(ul);if(s.total)sec.append(el('p','edge','Unten: letzte Karte im Stapel'));
+  out.append(sec)});
+ count();
+}
+function count(){
+ let a=0,b=0;
+ sections().forEach(s=>{let sa=0,cards=0;
+  s.items.forEach(([t,n,h])=>{b++;if(st.done[s.id+'|'+t+'|'+(h||'')]){a++;sa++;cards+=n}});
+  const c=$('c-'+s.id),full=sa===s.items.length;
+  c.textContent=s.total?cards+' / '+s.total+' Karten':sa+' / '+s.items.length;c.className=full?'done':''});
+ $('pro').max=b;$('pro').value=a;
+ $('txt').textContent=a===b?'Fertig, das Spiel ist zurückgesetzt.':a+' von '+b+' erledigt';
+}
+LEVELS.forEach((t,i)=>{const l=el('label','pick'),r=el('input');r.type='radio';r.name='level';r.checked=i===st.level;
+ r.onchange=()=>{st.level=i;save();render()};l.append(r,el('span','',t));$('pick').append(l)});
+$('clear').onclick=()=>{if(confirm('Wirklich alle Haken entfernen?')){st.done={};save();render();scrollTo(0,0)}};
+render();
+</script>
+</body>
+</html>
