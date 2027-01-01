@@ -5,6 +5,7 @@ Interaktive Checkliste, um das Brettspiel in den Ausgangszustand zu bringen, ega
 **Website:** https://tpnx.github.io/boss-fighters-qr-reset/
 
 - Zuletzt geöffnete Beutebox wählen, nur die nötigen Schritte werden angezeigt
+- Reihenfolge von unten nach oben: Karten einfach nacheinander auf den Stapel legen
 - Kartenzahl pro Box wird mitgezählt
 - Haken bleiben im Browser gespeichert
 

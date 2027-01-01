@@ -108,7 +108,7 @@ function sections(){
  const l=st.level,boxes=BOXES.filter(b=>b.min<=l);
  const sort=[
   ['Alle Heldenboxen leeren',0,'Die Karten aller Helden und Klassen kommen auf den Tisch.'],
-  ['Karten aus den geöffneten Boxen dazulegen',0,'Liegt in einer Beutebox noch ein unberührter Rest, lass ihn in seiner Reihenfolge. Die gezogenen Karten kommen später wieder obendrauf.'],
+  ['Karten aus den geöffneten Boxen dazulegen',0,'Liegt in einer Beutebox noch ein unberührter Rest, nimm ihn als fertigen Stapelanfang. Hake die Karten darin ab und mach mit der ersten fehlenden weiter.'],
   ['Aktionskarten nach Zeichen stapeln',0,'8 Stapel. Das Zeichen sitzt unten: links bei Helden, rechts bei Klassen.']];
  if(l>0)sort.push(['Karten mit Plus-Symbol unten rechts herausnehmen',0,'Das sind die fortgeschrittenen Aktionskarten für die Bronzebox.'],
   ['Karten mit goldenem Sternsymbol nach ihrer Zahl stapeln',0,'Die kleine Zahl im Stern ist die Sternstufe. Auch Flüche und manche Gegenstände gehören zu einer Stufe.']);
@@ -124,17 +124,18 @@ function render(){
  sections().forEach((s,i)=>{
   const sec=el('section',s.id),h=el('div','head');h.append(el('h2','',(i+1)+'. '+s.name));
   const c=el('span');c.id='c-'+s.id;h.append(c);sec.append(h);
-  if(s.total)sec.append(el('p','edge','Oben: Diese Karte siehst du beim Öffnen zuerst'));
+  if(s.total)sec.append(el('p','edge','Hier anfangen: Das ist die unterste Karte. Lege alles Weitere der Reihe nach obendrauf, immer mit der Vorderseite nach oben.'));
   const ul=el('ul');
-  s.items.forEach(([t,n,hint,kind])=>{
+  // BOXES steht von oben nach unten, gelegt wird von unten nach oben
+  (s.total?[...s.items].reverse():s.items).forEach(([t,n,hint,kind])=>{
    // Schlüssel aus Text, damit Haken beim Wechsel der Auswahl stimmen
    const k=s.id+'|'+t+'|'+(hint||''),li=el('li',kind),la=el('label'),cb=el('input');
    cb.type='checkbox';cb.checked=!!st.done[k];
    cb.onchange=()=>{if(cb.checked)st.done[k]=1;else delete st.done[k];save();count()};
-   const d=el('div');d.append(el('b','',t));if(hint)d.append(el('small','',hint));
+   const d=el('div');d.append(el('b','',t));if(hint)d.append(el('small','',s.id==='lager'&&n===6?hint.split(', ').reverse().join(', '):hint));
    la.append(cb,d);if(n)la.append(el('span','n',n+(n>1?' Karten':' Karte')));
    li.append(la);ul.append(li)});
-  sec.append(ul);if(s.total)sec.append(el('p','edge','Unten: letzte Karte im Stapel'));
+  sec.append(ul);if(s.total)sec.append(el('p','edge','Fertig: Die zuletzt gelegte Stoppkarte liegt jetzt ganz oben. Stapel so in die Box legen.'));
   out.append(sec)});
  count();
 }
