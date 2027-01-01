@@ -12,7 +12,7 @@
 --lager:#d09a6b;--bronze:#e58a6e;--silber:#a9b3ca;--gold:#e0b84a;--neutral:#c9c1b5}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 system-ui,sans-serif}
-main,.bar div{max-width:640px;margin:auto;padding:0 16px}
+main,.bar>div{max-width:640px;margin:auto;padding:0 16px}
 h1{font-size:1.75rem;line-height:1.15;margin:28px 0 8px;text-wrap:balance}
 h2{font-size:1.3rem;margin:0;color:var(--c)}
 p{margin:8px 0}.mut{color:var(--mut);font-size:.92rem}
@@ -39,6 +39,9 @@ li.stop b{color:var(--c)}
 li.boss{background:color-mix(in srgb,var(--c) 10%,transparent)}
 li:has(:checked) b{text-decoration:line-through;color:var(--mut)}
 button{font:inherit;min-height:48px;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#wake{min-height:44px;padding:6px 12px;font-size:.92rem;flex:none}
+#wake[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--bg);font-weight:600}
 .done{color:var(--ok);font-weight:700}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:16px 0 40px}
 a{color:inherit}
@@ -52,7 +55,7 @@ a{color:inherit}
 <fieldset id="pick"><legend>Welche Beutebox habt ihr zuletzt geöffnet?</legend></fieldset>
 <p class="mut">Spoilerschutz: Inhalte noch geschlossener Boxen werden nicht angezeigt.</p>
 </main>
-<div class="bar"><div><span id="txt" role="status"></span><progress id="pro" value="0" max="1" aria-label="Fortschritt"></progress></div></div>
+<div class="bar"><div><div class="row"><span id="txt" role="status"></span><button id="wake" type="button" aria-pressed="false">Bildschirm anlassen</button></div><progress id="pro" value="0" max="1" aria-label="Fortschritt"></progress></div></div>
 <main>
 <div id="out"></div>
 <button id="clear" type="button">Alle Haken entfernen</button>
@@ -152,6 +155,18 @@ LEVELS.forEach((t,i)=>{const l=el('label','pick'),r=el('input');r.type='radio';r
  r.onchange=()=>{st.level=i;save();render()};l.append(r,el('span','',t));$('pick').append(l)});
 $('clear').onclick=()=>{if(confirm('Wirklich alle Haken entfernen?')){st.done={};save();render();scrollTo(0,0)}};
 render();
+// Bildschirm anlassen: Sperre endet beim Wechsel der App, daher bei Rückkehr neu anfordern
+let want=false,lock=null;
+const wb=$('wake'),showWake=t=>{wb.setAttribute('aria-pressed',!!lock);wb.textContent=t||(lock?'Bildschirm bleibt an':'Bildschirm anlassen')};
+async function getLock(){
+ if(lock||!want)return;
+ try{const l=await navigator.wakeLock.request('screen');
+  if(!want){l.release();return}
+  lock=l;l.addEventListener('release',()=>{if(lock===l){lock=null;showWake()}});showWake()}
+ catch(e){if(document.visibilityState==='visible'){want=false;showWake('Nicht möglich')}}
+}
+wb.onclick=()=>{if(lock){want=false;lock.release()}else if('wakeLock'in navigator){want=true;getLock()}else showWake('Nicht unterstützt')};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')getLock()});
 </script>
 </body>
 </html>
